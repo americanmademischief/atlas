@@ -1,1 +1,55 @@
-# init
+name: Build and Deploy Atlas
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/**"
+      - "templates/**"
+      - "scripts/**"
+      - "thumbs/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Ingest any new inbox JSON files
+        env:
+          ATLAS_LLM_API_URL: ${{ secrets.ATLAS_LLM_API_URL }}
+          ATLAS_LLM_API_KEY: ${{ secrets.ATLAS_LLM_API_KEY }}
+          ATLAS_LLM_MODEL: ${{ secrets.ATLAS_LLM_MODEL }}
+        run: |
+          if [ -n "$ATLAS_LLM_API_URL" ] && [ -n "$ATLAS_LLM_MODEL" ]; then
+            python3 scripts/ingest_posts.py --inbox-only --label-api --fetch-thumbs
+          else
+            python3 scripts/ingest_posts.py --inbox-only --fetch-thumbs
+          fi
+
+      - name: Validate corpus and rebuild offline HTML views
+        run: python3 scripts/build_atlas.py --validate
+
+      - name: Commit rebuilt HTML and processed data back to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ thumbs/ investigation_atlas_evidence_web_v2_31_mobile.html investigation_atlas_linear_dossier_v3_6_mobile.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Rebuild Atlas from data/corpus.json [skip ci]"
+            git push
+          else
+            echo "No HTML or data changes to commit."
+          fi
