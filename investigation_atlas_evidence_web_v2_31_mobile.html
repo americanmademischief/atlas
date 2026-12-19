@@ -1439,7 +1439,8 @@ window.__v223Fast=true;
 })();</script><style id="v223-pill-css">svg#webSvg .chapter-node circle.chapter-glow,svg#webSvg .chapter-node circle.pressure-ring{pointer-events:none}svg#webSvg #vennLabels rect.venn-hit{fill:transparent;stroke:none;pointer-events:all;cursor:pointer}svg#webSvg #vennLabels text.venn-count{pointer-events:none}svg#webSvg #vennLabels .venn-pill.v223-pill-on{stroke:rgba(255,224,138,.75)}svg#webSvg #vennLabels .venn-pill.v223-active{stroke:#ffe08a;stroke-width:4;fill-opacity:1}</style><style id="v227-text-fix">svg#webSvg text, svg#webSvg .node text, svg#webSvg #vennLabels text.venn-count, svg#webSvg text.up-dotlabel, svg#webSvg .rail-label{stroke:none!important;paint-order:normal}</style>
 <style id="v227-search-css">
 .v227-search{position:relative;display:flex;align-items:center;flex:0 1 auto}
-.v227-search.v227-desk{position:absolute;right:16px;z-index:40}
+.v227-search.v227-desk{position:relative;right:auto;top:auto!important;z-index:40;flex:0 0 auto;margin-left:auto;align-self:flex-start}
+@media (min-width:600px){.map-head{position:relative;padding-bottom:44px!important} .map-head>.v227-search.v227-desk{position:absolute!important;right:16px;bottom:6px;top:auto!important;margin:0}}
 .v227-search input{width:190px;height:32px;box-sizing:border-box;padding:0 30px 0 30px;border-radius:9px;border:1px solid rgba(255,244,214,.28);background:rgba(6,11,18,.92);color:#f4efe2;font:500 13px/1 inherit;font-family:inherit;outline:none;-webkit-appearance:none;appearance:none}
 .v227-search input::-webkit-search-cancel-button{display:none}
 .v227-search input:focus{border-color:#ffe08a;box-shadow:0 0 0 2px rgba(255,224,138,.25)}
@@ -1478,8 +1479,7 @@ wrap.innerHTML='<svg class="v227-ico" viewBox="0 0 16 16" aria-hidden="true"><ci
 var MQP=window.matchMedia('(max-width:599px) and (min-height:521px) and (orientation:portrait)'), MQL=window.matchMedia('(max-height:520px) and (orientation:landscape)');
 function placeSearch(){ var ts=document.querySelector('.top-strip');
  if(MQP.matches||MQL.matches||!ts){ wrap.classList.remove('v227-desk'); wrap.style.top=''; if(wrap.parentNode!==tb) tb.insertBefore(wrap,tb.firstChild); return; }
- var par=ts.parentNode; if(getComputedStyle(par).position==='static') par.style.position='relative'; wrap.classList.add('v227-desk'); if(wrap.parentNode!==par) par.appendChild(wrap);
- var a=ts.getBoundingClientRect(), pr=par.getBoundingClientRect(); var first=ts.firstElementChild, fr=first?first.getBoundingClientRect():a; wrap.style.top=(fr.top-pr.top+(fr.height-32)/2).toFixed(1)+'px'; }
+ var mh=document.querySelector('.map-head')||ts.parentNode; wrap.classList.add('v227-desk'); wrap.style.top=''; if(wrap.parentNode!==mh) mh.appendChild(wrap); }
 placeSearch(); window.addEventListener('resize',function(){ setTimeout(placeSearch,60); }); setTimeout(placeSearch,400);
 var q=wrap.querySelector('#v227Q'), xb=wrap.querySelector('#v227X'), res=wrap.querySelector('#v227Res');
 ['pointerdown','mousedown','touchstart','click','wheel'].forEach(function(ev){ wrap.addEventListener(ev,function(e){ e.stopPropagation(); },{passive:true}); });
